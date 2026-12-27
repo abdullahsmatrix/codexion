@@ -38,20 +38,20 @@ int	parse_args(int argc, char **argv, t_params *p)
 {
 	if (argc != 9 || !argv || !p)
 		return (-1);
-	if (parse_uint(argv[1], &p->n_coders) == -1
-		|| parse_uint(argv[2], &p->t_burnout) == -1
-		|| parse_uint(argv[3], &p->t_compile) == -1
-		|| parse_uint(argv[4], &p->t_debug) == -1
-		|| parse_uint(argv[5], &p->t_refactor) == -1
-		|| parse_uint(argv[6], &p->n_compiles) == -1
-		|| parse_uint(argv[7], &p->cooldown) == -1)
+	if (parse_uint(argv[1], &p->no_of_coders) == -1
+		|| parse_uint(argv[2], &p->time_to_burnout) == -1
+		|| parse_uint(argv[3], &p->time_to_compile) == -1
+		|| parse_uint(argv[4], &p->time_to_debug) == -1
+		|| parse_uint(argv[5], &p->time_to_refactor) == -1
+		|| parse_uint(argv[6], &p->no_of_compiles) == -1
+		|| parse_uint(argv[7], &p->dongle_cooldown) == -1)
 		return (-1);
-	if (p->n_coders < 1 || p->n_compiles < 1)
+	if (p->no_of_coders < 1 || p->no_of_compiles < 1)
 		return (-1);
 	if (strcmp(argv[8], "fifo") == 0)
-		p->sched = FIFO;
+		p->scheduler = FIFO;
 	else if (strcmp(argv[8], "edf") == 0)
-		p->sched = EDF;
+		p->scheduler = EDF;
 	else
 		return (-1);
 	return (0);

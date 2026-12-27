@@ -13,8 +13,13 @@
 #ifndef CODEXION_H
 # define CODEXION_H
 
+# include <stdio.h>
+# include <unistd.h>
 # include <limits.h>
 # include <string.h>
+# include <sys/time.h>
+# include <pthread.h>
+
 
 typedef enum e_sched
 {
@@ -24,17 +29,42 @@ typedef enum e_sched
 
 typedef struct s_params
 {
-	int		n_coders;
-	int		t_burnout;
-	int		t_compile;
-	int		t_debug;
-	int		t_refactor;
-	int		n_compiles;
-	int		cooldown;
-	t_sched	sched;
+	int		no_of_coders;
+	int		time_to_burnout;
+	int		time_to_compile;
+	int		time_to_debug;
+	int		time_to_refactor;
+	int		no_of_compiles;
+	int		dongle_cooldown;
+	t_sched	scheduler;
 }	t_params;
+
+
+typedef struct s_sim	t_sim;
+
+
+typedef struct s_dongle
+{
+	pthread_mutex_t mutex;
+	pthread_cond_t cond;
+	int is_taken;
+	long available_at;
+} t_dongle;
+
+typedef struct s_coder
+{
+	int id;
+	pthread_t thread;
+	t_dongle *left;
+	t_dongle *right;
+	long last_compile_start; 
+	int compile_count;
+	struct s_sim *sim;
+}	t_coder;
+
 
 int	parse_uint(const char *s, int *out);
 int	parse_args(int argc, char **argv, t_params *p);
-
+long    get_time_ms(void);
+void    precise_sleep(long duration_ms);
 #endif
