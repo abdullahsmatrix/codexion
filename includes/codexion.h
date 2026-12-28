@@ -62,6 +62,16 @@ typedef struct s_coder
 	struct s_sim *sim;
 }	t_coder;
 
+struct s_sim
+{
+	t_params parameters;
+	long start_time;
+	int stop;
+	t_coder *coders;
+	t_dongle *dongles;
+	pthread_mutex_t log_mutex;
+	pthread_mutex_t state_mutex;
+};
 
 int	parse_uint(const char *s, int *out);
 int	parse_args(int argc, char **argv, t_params *p);
