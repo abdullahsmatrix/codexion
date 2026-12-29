@@ -77,4 +77,7 @@ int	parse_uint(const char *s, int *out);
 int	parse_args(int argc, char **argv, t_params *p);
 long    get_time_ms(void);
 void    precise_sleep(long duration_ms);
+int init_dongles(t_sim *sim);
+int init_sim(t_sim *sim);
+void init_coders(t_sim *sim);
 #endif
