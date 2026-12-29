@@ -2,18 +2,22 @@
 
 int	main(int argc, char **argv)
 {
-    t_params parameters;
-    if (parse_args(argc, argv, &parameters) < 0){
+    t_sim sim;
+    if (parse_args(argc, argv, &sim.parameters) < 0){
         fprintf(stderr, "Invalid parameter!\n");
         return -1;
     }
-    printf("%d\n", parameters.no_of_coders);
-    printf("%d\n", parameters.time_to_burnout);
-    printf("%d\n", parameters.time_to_compile);
-    printf("%d\n", parameters.time_to_debug);
-    printf("%d\n", parameters.time_to_refactor);
-    printf("%d\n", parameters.no_of_compiles);
-    printf("%d\n", parameters.dongle_cooldown);
-    printf("%d\n", parameters.scheduler);
+    
+    if (init_sim(&sim) < 0)
+    {
+        fprintf(stderr, "Simulation initialization failed!\n");
+        free_sim(&sim);
+        return (1);
+    }
+
+    ///simulation initialized and we would run it from here...
+
+
+    destroy_sim(&sim);
     return (0);
 }

@@ -18,6 +18,8 @@ int init_dongles(t_sim *sim){
 
 int init_sim(t_sim *sim){
     sim->stop = 0;
+    sim->dongles = NULL;
+    sim->coders = NULL;
     sim->dongles = malloc(sizeof(t_dongle) * sim->parameters.no_of_coders);
     if (!sim->dongles) return (-1);
     sim->coders = malloc(sizeof(t_coder) * sim->parameters.no_of_coders);

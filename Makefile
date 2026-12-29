@@ -7,7 +7,8 @@ CPPFLAGS = -Iincludes -MMD -MP
 SRCS = srcs/main.c \
 	srcs/parse.c \
 	srcs/time.c \
-	srcs/init.c
+	srcs/init.c \
+	srcs/cleanup.c
 OBJS = $(SRCS:.c=.o)
 DEPS = $(OBJS:.o=.d)
 

@@ -19,6 +19,7 @@
 # include <string.h>
 # include <sys/time.h>
 # include <pthread.h>
+# include <stdlib.h>
 
 
 typedef enum e_sched
@@ -80,4 +81,6 @@ void    precise_sleep(long duration_ms);
 int init_dongles(t_sim *sim);
 int init_sim(t_sim *sim);
 void init_coders(t_sim *sim);
+void destroy_sim(t_sim *sim);
+void free_sim(t_sim *sim);
 #endif
