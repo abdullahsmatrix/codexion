@@ -12,7 +12,9 @@ int init_dongles(t_sim *sim){
         
         sim->dongles[i].is_taken = 0;
         sim->dongles[i].available_at = 0;
+        sim->dongles[i].queue.size = 0;
     }
+    
     return 0;
 }
 

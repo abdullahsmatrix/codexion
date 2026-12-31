@@ -7,48 +7,62 @@ Working notes for continuing on another computer. Delete this file before submit
 
 ## Where we are
 
-Next action: **write `struct s_sim` in `includes/codexion.h`** (end of step 3a).
+Next action: **step 4b, `heap_pop`** in `srcs/heap.c` (`heap_push` is done and tested).
 
 | # | Step | Status |
 |---|---|---|
 | 1 | Makefile, `main`, argument errors | done, tested |
 | 2 | `get_time_ms`, `precise_sleep` | done, accurate to 1 ms from 0 to 1000 ms |
-| 3a | Structs | `t_dongle` and `t_coder` done, `t_sim` missing |
-| 3b | Init: allocate and connect everything | to do |
-| 3c | Cleanup: destroy mutexes/conds, free | to do |
-| 4 | Heap with FIFO/EDF comparison | to do |
+| 3 | Structs, init, cleanup | done, tested (see below) |
+| 4a | Heap structs and `comes_before` | done, tested |
+| 4b | Heap push, pop, and a standalone test | **next**, `heap_push` done, `heap_pop` left |
 | 5 | Logging and stop flag | to do |
 | 6 | Taking and releasing dongles | to do |
 | 7 | Coder threads | to do |
 | 8 | Monitor thread | to do |
 | 9 | Stress tests, Norm, README | to do |
 
-The project builds with `make`. `main.c` currently just prints the parsed values; those prints are temporary.
+The project builds with `make`. The program currently parses, initialises, cleans up and exits without output.
 
-### `t_sim` fields to write
+### What step 3 left in place
 
-`typedef struct s_sim t_sim;` is already in the header, so define it after `t_coder` as `struct s_sim { ... };` with no second `typedef`.
+- `init.c`: `init_sim` allocates both arrays, initialises `log_mutex` and `state_mutex`, then calls `init_coders` and `init_dongles`.
+- `cleanup.c`: `free_sim` only frees the arrays; `destroy_sim` destroys all mutexes and conds, then calls `free_sim`.
+- In `main`: init failed -> `free_sim`; init worked -> `destroy_sim`. Never both.
+- `start_time` and `last_compile_start` are not set yet; set them when the simulation starts (step 7).
+- Tested with 1, 4 and 200 coders and with each `malloc` failing: no leaks. Helgrind clean.
 
-| Field | What it is |
-|---|---|
-| `params` | the parsed arguments (`t_params`) |
-| `start_time` | when the simulation began, in ms |
-| `stop` | 0 while running, 1 when it should end |
-| `coders` | pointer to the array of coders |
-| `dongles` | pointer to the array of dongles |
-| `log_mutex` | keeps log lines from mixing |
-| `state_mutex` | protects `stop`, `last_compile_start`, `compile_count` |
+### Step 4a: what to write
 
-Open questions to answer:
-- Why can `params` be a plain `t_params` while `coders` must be a pointer?
+A min-heap per dongle: the smallest key is served first. At most 2 coders can wait for a dongle (its two neighbours), so a fixed array is enough.
+
+1. In `codexion.h`, above `t_dongle`: `# define HEAP_MAX 2`, then
+   - `t_request`: `int coder_id`, `long key`
+   - `t_heap`: `t_request items[HEAP_MAX]`, `int size`
+2. Add `t_heap queue;` to `t_dongle`; set `queue.size` to 0 in `init_dongles`.
+3. New file `srcs/heap.c` (add it to `SRCS`) with `int comes_before(t_request a, t_request b);` returning 1 if `a` is served first, else 0:
+   1. smaller key wins
+   2. equal keys: odd `coder_id` beats even
+   3. still equal: lower `coder_id` wins
+
+The key is the ticket number for `fifo`, or `last_compile_start + time_to_burnout` for `edf`, so the heap does not need to know the scheduler.
+
+Warm-up question: both keys are 800, coders 2 and 3. Who goes first, and by which rule?
+
+### Questions still to answer
+
 - The monitor reads `last_compile_start` while the coder writes it. What goes wrong without `state_mutex`?
 - If each coder takes the left dongle and then waits for the right, how does that deadlock?
+
+### Concepts already covered
+
+`gettimeofday` and `struct timeval`, why time passed is `now - start`, mutexes and race conditions, `.` vs `->`, when to use `&`, `%` for the circular table, `malloc`/`free` pairing.
 
 ## How we work
 
 - I am learning. I know OS theory (Neso Academy course) but am new to pthreads in practice.
 - For each step: Claude explains the idea, I write the code, Claude reviews and tests it. Do not write whole solutions for me; I must be able to explain and modify the code at the evaluation.
-- Claude may write repetitive parts such as the Makefile.
+- Claude handles the Makefile and adds function prototypes to `codexion.h`; I write the function bodies.
 - Ignore formatting, 42 headers and norminette until step 9.
 
 ## Design decisions
@@ -90,7 +104,7 @@ Releasing a dongle broadcasts its `cond`. When stopping, set `stop`, then lock e
 
 ## Left for step 9
 
-- `main.c`: change `return -1` to `return (1)` and remove the temporary prints.
+- `main.c`: change `return -1` to `return (1)`.
 - Norm: tabs, 42 headers, function length (25 lines), 5 functions per file.
 - Handle `malloc` and `pthread_create` failures cleanly (do this as we write steps 3 and 7; test it here).
 - Test with ThreadSanitizer, Helgrind and Valgrind.

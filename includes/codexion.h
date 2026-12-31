@@ -10,8 +10,10 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#ifndef CODEXION_H
+# ifndef CODEXION_H
 # define CODEXION_H
+
+# define HEAP_MAX 2
 
 # include <stdio.h>
 # include <unistd.h>
@@ -41,6 +43,20 @@ typedef struct s_params
 }	t_params;
 
 
+typedef struct s_request
+{
+	int coder_id;
+	long key;
+}	t_request;
+
+typedef struct s_heap
+{
+	t_request array[HEAP_MAX];
+	int size;
+}	t_heap;
+
+
+
 typedef struct s_sim	t_sim;
 
 
@@ -50,6 +66,7 @@ typedef struct s_dongle
 	pthread_cond_t cond;
 	int is_taken;
 	long available_at;
+	t_heap queue;
 } t_dongle;
 
 typedef struct s_coder
@@ -83,4 +100,7 @@ int init_sim(t_sim *sim);
 void init_coders(t_sim *sim);
 void destroy_sim(t_sim *sim);
 void free_sim(t_sim *sim);
+int comes_before(t_request a, t_request b);
+void heap_push(t_heap *heap, t_request request);
+void heap_pop(t_heap *heap);
 #endif
