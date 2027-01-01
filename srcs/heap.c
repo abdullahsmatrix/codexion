@@ -23,7 +23,27 @@ void heap_push(t_heap *heap, t_request request)
         heap->array[i] = temp;
         i = (i - 1) / 2;
     }
+}
 
+void heap_pop(t_heap *heap)
+{
+    if (heap->size == 0) return;
+    heap->size--;
+    heap->array[0] = heap->array[heap->size];
 
+    int i = 0;
+    while (2 * i + 1 < heap->size)
+    {
+        int child = 2 * i + 1;
+        if (child + 1 < heap->size && comes_before(heap->array[child + 1], heap->array[child]))
+            child++;
+        if (!comes_before(heap->array[child], heap->array[i]))
+            break;
 
+        t_request temp = heap->array[child];
+        heap->array[child] = heap->array[i];
+        heap->array[i] = temp;
+        i = child;
+    }
+    
 }

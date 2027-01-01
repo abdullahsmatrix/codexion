@@ -7,7 +7,7 @@ Working notes for continuing on another computer. Delete this file before submit
 
 ## Where we are
 
-Next action: **step 4b, `heap_pop`** in `srcs/heap.c` (`heap_push` is done and tested).
+Next action: **step 5a, `srcs/log.c`** with `is_stopped`, `set_stop` and `log_state` (prototypes are in the header; add `log.c` to `SRCS` once it exists).
 
 | # | Step | Status |
 |---|---|---|
@@ -15,8 +15,9 @@ Next action: **step 4b, `heap_pop`** in `srcs/heap.c` (`heap_push` is done and t
 | 2 | `get_time_ms`, `precise_sleep` | done, accurate to 1 ms from 0 to 1000 ms |
 | 3 | Structs, init, cleanup | done, tested (see below) |
 | 4a | Heap structs and `comes_before` | done, tested |
-| 4b | Heap push, pop, and a standalone test | **next**, `heap_push` done, `heap_pop` left |
-| 5 | Logging and stop flag | to do |
+| 4b | `heap_push`, `heap_pop` | done, tested with `HEAP_MAX` 2 and 50 |
+| 5a | `is_stopped`, `set_stop`, `log_state` | **next** |
+| 5b | Stop check inside `precise_sleep` | to do |
 | 6 | Taking and releasing dongles | to do |
 | 7 | Coder threads | to do |
 | 8 | Monitor thread | to do |
@@ -32,22 +33,14 @@ The project builds with `make`. The program currently parses, initialises, clean
 - `start_time` and `last_compile_start` are not set yet; set them when the simulation starts (step 7).
 - Tested with 1, 4 and 200 coders and with each `malloc` failing: no leaks. Helgrind clean.
 
-### Step 4a: what to write
+### Heap notes
 
-A min-heap per dongle: the smallest key is served first. At most 2 coders can wait for a dongle (its two neighbours), so a fixed array is enough.
+- `HEAP_MAX` is 2 because only a dongle's two neighbours can wait for it. The sink loop in `heap_pop` never runs at that size; it is there so the heap is correct for any size.
+- Most urgent request: `queue.array[0]`. Key: ticket number for `fifo`, `last_compile_start + time_to_burnout` for `edf`.
 
-1. In `codexion.h`, above `t_dongle`: `# define HEAP_MAX 2`, then
-   - `t_request`: `int coder_id`, `long key`
-   - `t_heap`: `t_request items[HEAP_MAX]`, `int size`
-2. Add `t_heap queue;` to `t_dongle`; set `queue.size` to 0 in `init_dongles`.
-3. New file `srcs/heap.c` (add it to `SRCS`) with `int comes_before(t_request a, t_request b);` returning 1 if `a` is served first, else 0:
-   1. smaller key wins
-   2. equal keys: odd `coder_id` beats even
-   3. still equal: lower `coder_id` wins
+### Lock order
 
-The key is the ticket number for `fifo`, or `last_compile_start + time_to_burnout` for `edf`, so the heap does not need to know the scheduler.
-
-Warm-up question: both keys are 800, coders 2 and 3. Who goes first, and by which rule?
+Always dongles first, then `log_mutex`, then `state_mutex`. Never take `log_mutex` while holding `state_mutex`.
 
 ### Questions still to answer
 

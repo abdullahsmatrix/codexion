@@ -103,4 +103,7 @@ void free_sim(t_sim *sim);
 int comes_before(t_request a, t_request b);
 void heap_push(t_heap *heap, t_request request);
 void heap_pop(t_heap *heap);
+int is_stopped(t_sim *sim);
+void set_stop(t_sim *sim);
+void log_state(t_coder *coder, const char *message);
 #endif
