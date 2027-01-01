@@ -9,7 +9,8 @@ SRCS = srcs/main.c \
 	srcs/time.c \
 	srcs/init.c \
 	srcs/cleanup.c \
-	srcs/heap.c
+	srcs/heap.c \
+	srcs/log.c
 OBJS = $(SRCS:.c=.o)
 DEPS = $(OBJS:.o=.d)
 

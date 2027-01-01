@@ -7,7 +7,7 @@ Working notes for continuing on another computer. Delete this file before submit
 
 ## Where we are
 
-Next action: **step 5a, `srcs/log.c`** with `is_stopped`, `set_stop` and `log_state` (prototypes are in the header; add `log.c` to `SRCS` once it exists).
+Next action: **step 5b, stop check in `precise_sleep`** (details below), then step 6.
 
 | # | Step | Status |
 |---|---|---|
@@ -16,14 +16,23 @@ Next action: **step 5a, `srcs/log.c`** with `is_stopped`, `set_stop` and `log_st
 | 3 | Structs, init, cleanup | done, tested (see below) |
 | 4a | Heap structs and `comes_before` | done, tested |
 | 4b | `heap_push`, `heap_pop` | done, tested with `HEAP_MAX` 2 and 50 |
-| 5a | `is_stopped`, `set_stop`, `log_state` | **next** |
-| 5b | Stop check inside `precise_sleep` | to do |
+| 5a | `is_stopped`, `set_stop`, `log_state` | done, tested with 20 threads |
+| 5b | Stop check inside `precise_sleep` | **next** |
 | 6 | Taking and releasing dongles | to do |
 | 7 | Coder threads | to do |
 | 8 | Monitor thread | to do |
 | 9 | Stress tests, Norm, README | to do |
 
 The project builds with `make`. The program currently parses, initialises, cleans up and exits without output.
+
+### Step 5b: what to change
+
+So that a sleeping coder wakes up early when the simulation stops:
+
+1. Claude changes the prototype in `codexion.h` to `void precise_sleep(t_sim *sim, long duration_ms);`
+2. I change the function in `srcs/time.c` to match, and add a second condition to the loop: keep napping while there is time left **and** the simulation is not stopped (`is_stopped`).
+
+Change both together, or the project does not build. Test: still accurate, and a 10 s sleep ends almost at once after `set_stop`.
 
 ### What step 3 left in place
 
@@ -49,7 +58,7 @@ Always dongles first, then `log_mutex`, then `state_mutex`. Never take `log_mute
 
 ### Concepts already covered
 
-`gettimeofday` and `struct timeval`, why time passed is `now - start`, mutexes and race conditions, `.` vs `->`, when to use `&`, `%` for the circular table, `malloc`/`free` pairing.
+`gettimeofday` and `struct timeval`, why time passed is `now - start`, mutexes and race conditions, `.` vs `->`, when to use `&`, `%` for the circular table, `malloc`/`free` pairing, how the heap sorts by `key` and where the key comes from, `!`, why `stop` is copied to a local variable under the lock.
 
 ## How we work
 
